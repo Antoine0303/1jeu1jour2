@@ -75,59 +75,7 @@ void GameScene::OnUpdate()
 
 		Debug::DrawText(GetWindowWidth() / 2, 50, std::to_string((int)mScore), 0.5, 0.5, sf::Color::White, 50);
 
-		for (int i = mObstacles.size() - 1; i >= 0; i--)
-		{
-			for (int y = mObstacles.size() - 1; y >= 0; y--)
-			{
-				if (mObstacles[i] == mObstacles[y])
-					continue;
-				if (mObstacles[i]->IsColliding(mObstacles[y]))
-				{
-					sf::Vector2f newDir = { (mObstacles[i]->GetDirection().x + mObstacles[y]->GetDirection().x) / 2,
-						(mObstacles[i]->GetDirection().y + mObstacles[y]->GetDirection().y) / 2 };
-
-					Obstacle* biggest = nullptr;
-
-					if (mObstacles[i]->GetRadius() <= mObstacles[y]->GetRadius() && mObstacles[y]->GetType() != 2 && mObstacles[y]->GetDirection().x != NULL)
-						biggest = mObstacles[y];
-					else
-						biggest = mObstacles[i];
-
-					int type = GenerateRandomNumber(1, 5);
-					int size = mObstacles[i]->GetRadius() + mObstacles[y]->GetRadius();
-					sf::Color color = sf::Color(255, 0, 0, 255);
-					if (type == 1)
-						color = sf::Color(0, 255, 0, 255);
-					
-					mObstacles.push_back(CreateEntity<Obstacle>(size, color));
-					mObstacles[mObstacles.size() - 1]->SetType(type);
-					mObstacles[mObstacles.size() - 1]->SetRebond(true);
-					mObstacles[mObstacles.size() - 1]->SetPosition(biggest->GetPosition().x, biggest->GetPosition().y);
-					
-					
-					mObstacles[mObstacles.size() - 1]->SetDirection(biggest->GetDirection().x, biggest->GetDirection().y, mSpeed);
-
-					mObstacles[i]->Destroy();
-					mObstacles[y]->Destroy();
-
-					if (y > i)
-					{
-
-						mObstacles.erase(mObstacles.begin() + y);
-						mObstacles.erase(mObstacles.begin() + i);
-
-					}
-					else
-					{
-
-						mObstacles.erase(mObstacles.begin() + y);
-						mObstacles.erase(mObstacles.begin() + i - 1);
-
-					}
-					return;
-				}
-			}
-		}
+		CheckFusion();
 	}
 	if(pEntity1->GetDead() == true)
 	{
@@ -156,7 +104,6 @@ void GameScene::GenerateObstacles()
 	float y = 0;
 	switch(side)
 	{
-
 	case 1:
 	{
 		y = GenerateRandomNumber(0, GetWindowHeight());
@@ -209,4 +156,61 @@ void GameScene::InitObstacle(int size, float x, float y)
 		mObstacles[mObstacles.size() - 1]->GoToPosition(pEntity1->GetPosition().x, pEntity1->GetPosition().y, mSpeed);
 	else
 		mObstacles[mObstacles.size() - 1]->GoToDirection(pEntity1->GetPosition().x, pEntity1->GetPosition().y, mSpeed);
+}
+
+void GameScene::CheckFusion()
+{
+	for (int i = mObstacles.size() - 1; i >= 0; i--)
+	{
+		for (int y = mObstacles.size() - 1; y >= 0; y--)
+		{
+			if (mObstacles[i] == mObstacles[y])
+				continue;
+			if (mObstacles[i]->IsColliding(mObstacles[y]))
+			{
+				sf::Vector2f newDir = { (mObstacles[i]->GetDirection().x + mObstacles[y]->GetDirection().x) / 2,
+					(mObstacles[i]->GetDirection().y + mObstacles[y]->GetDirection().y) / 2 };
+
+				Obstacle* biggest = nullptr;
+
+				if (mObstacles[i]->GetRadius() <= mObstacles[y]->GetRadius() && mObstacles[y]->GetType() != 2 && mObstacles[y]->GetDirection().x != NULL)
+					biggest = mObstacles[y];
+				else
+					biggest = mObstacles[i];
+
+				int type = GenerateRandomNumber(1, 5);
+				int size = mObstacles[i]->GetRadius() + mObstacles[y]->GetRadius();
+				sf::Color color = sf::Color(255, 0, 0, 255);
+				if (type == 1)
+					color = sf::Color(0, 255, 0, 255);
+
+				mObstacles.push_back(CreateEntity<Obstacle>(size, color));
+				mObstacles[mObstacles.size() - 1]->SetType(type);
+				mObstacles[mObstacles.size() - 1]->SetRebond(true);
+				mObstacles[mObstacles.size() - 1]->SetPosition(biggest->GetPosition().x, biggest->GetPosition().y);
+
+
+				mObstacles[mObstacles.size() - 1]->SetDirection(biggest->GetDirection().x, biggest->GetDirection().y, mSpeed);
+
+				mObstacles[i]->Destroy();
+				mObstacles[y]->Destroy();
+
+				if (y > i)
+				{
+
+					mObstacles.erase(mObstacles.begin() + y);
+					mObstacles.erase(mObstacles.begin() + i);
+
+				}
+				else
+				{
+
+					mObstacles.erase(mObstacles.begin() + y);
+					mObstacles.erase(mObstacles.begin() + i - 1);
+
+				}
+				return;
+			}
+		}
+	}
 }

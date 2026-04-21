@@ -27,6 +27,7 @@ public:
 	void OnUpdate() override;
 	void InitObstacle(int size, float x, float y);
 	void GenerateObstacles();
+	void CheckFusion();
 };
 
 

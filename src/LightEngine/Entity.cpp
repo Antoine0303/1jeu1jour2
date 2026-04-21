@@ -160,7 +160,6 @@ void Entity::Update()
 
 		
 
-		Debug::DrawCircle(mTarget.position.x, mTarget.position.y, 5.f, sf::Color::White);
 
 		mTarget.distance -= distance;
 
